@@ -12,6 +12,7 @@ import com.banking.customer.exception.InvalidCustomerStatusTransitionException;
 import com.banking.customer.mapper.CustomerMapper;
 import com.banking.customer.repository.CustomerRepository;
 import com.banking.customer.service.CustomerService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Locale;
 import java.util.UUID;
 
+
+@Slf4j
 @Service
 
 public class CustomerServiceImpl implements CustomerService {
@@ -37,6 +40,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     @Transactional
     public CustomerResponse registerCustomer(CustomerRegistrationRequest request) {
+        log.info("Customer registration started");
 
       if(customerRepository.existsByEmail(request.getEmail())){
           throw new DuplicateCustomerException("Email is already registered");
@@ -60,6 +64,7 @@ public class CustomerServiceImpl implements CustomerService {
         customer.setCustomerNumber(customerNumber);
 
         Customer savedCustomer = customerRepository.save(customer);
+        log.info("Customer registered successfully");
         return customerMapper.toResponse(savedCustomer);
 
     }
