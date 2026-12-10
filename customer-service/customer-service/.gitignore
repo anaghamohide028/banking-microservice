@@ -34,3 +34,5 @@ build/
 
 # Ignore local database credentials
 application-local.properties
+
+**/logs/

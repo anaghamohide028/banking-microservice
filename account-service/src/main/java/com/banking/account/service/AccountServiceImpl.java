@@ -10,11 +10,13 @@ import com.banking.account.exception.CustomerNotEligibleException;
 import com.banking.account.mapper.AccountMapper;
 import com.banking.account.repository.AccountRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AccountServiceImpl implements AccountService {
@@ -26,9 +28,13 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public AccountResponse openAccount(AccountCreateRequest request) {
 
+        log.info("Account opening request received");
+
         CustomerDetailsResponse customer = customerClient.getCustomer(request.customerNumber());
 
         if (!"ACTIVE".equals(customer.status())) {
+            log.warn("Account opening rejected. Customer status: {}", customer.status());
+
             throw new CustomerNotEligibleException( "Customer is not eligible to open bank Account");
         }
 
@@ -46,6 +52,7 @@ public class AccountServiceImpl implements AccountService {
         account.setAccountType(request.accountType());
 
         Account savedAccount =accountRepository.save(account);
+        log.info("Account created successfully");
 
         return  accountMapper.toResponse(savedAccount);
     }
